@@ -71,6 +71,7 @@ def get_db():
     return mysql.connector.connect(**DB_CONFIG)
 
 
+
 def send_password_reset_email(recipient, reset_url):
     api_key = os.environ.get("BREVO_API_KEY", "").strip()
     sender = os.environ.get("SMTP_FROM", "").strip()
