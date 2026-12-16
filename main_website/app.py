@@ -47,39 +47,52 @@ if os.environ.get("GOOGLE_CLIENT_ID") and os.environ.get("GOOGLE_CLIENT_SECRET")
         client_kwargs={"scope": "openid email profile"},
     )
     OAUTH_ENABLED["google"] = True
+
 DB_CONFIG = {
     "host": os.environ.get("DB_HOST", "localhost"),
+    "port": int(os.environ.get("DB_PORT", "3306")),
     "user": os.environ.get("DB_USER", "root"),
     "password": os.environ.get("DB_PASSWORD", ""),
     "database": os.environ.get("DB_NAME", "internship_management"),
 }
 
+DB_SSL_CA = os.environ.get("DB_SSL_CA", "")
+
+if DB_SSL_CA:
+    DB_CONFIG.update({
+        "ssl_ca": DB_SSL_CA,
+        "ssl_verify_cert": True,
+        "ssl_verify_identity": True,
+    })
+
 
 def get_db():
     return mysql.connector.connect(**DB_CONFIG)
-
 
 def send_password_reset_email(recipient, reset_url):
     host = os.environ.get("SMTP_HOST", "").strip()
     user = os.environ.get("SMTP_USER", "").strip()
     password = os.environ.get("SMTP_PASSWORD", "")
     sender = os.environ.get("SMTP_FROM", user).strip()
+
     if not host or not user or not password or not sender:
         raise RuntimeError("Email delivery is not configured. Set SMTP_HOST, SMTP_USER, SMTP_PASSWORD and SMTP_FROM in .env.")
+
     message = EmailMessage()
     message["Subject"] = "Reset your Internship Management password"
     message["From"] = sender
     message["To"] = recipient
+
     message.set_content(
-        "We received a request to reset your password. Open this link within 30 minutes:\\n\\n"
-        + reset_url + "\\n\\nIf you did not request this, ignore this email."
+        "We received a request to reset your password. Open this link within 30 minutes:\n\n"
+        + reset_url + "\n\nIf you did not request this, ignore this email."
     )
+
     port = int(os.environ.get("SMTP_PORT", "587"))
     with smtplib.SMTP(host, port, timeout=20) as server:
         server.starttls()
         server.login(user, password)
         server.send_message(message)
-
 
 def close_db(db, cursor):
     try:
