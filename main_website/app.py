@@ -2,6 +2,7 @@ import os
 import secrets
 import hashlib
 import smtplib
+import requests
 from email.message import EmailMessage
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
