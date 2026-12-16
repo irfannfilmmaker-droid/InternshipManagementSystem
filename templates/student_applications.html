@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}My Applications · Internship{% endblock %}
+{% block content %}
+<div class="dashboard-page">
+  <section class="dashboard-heading"><div><span class="eyebrow">APPLICATION TRACKER</span><h1>My <em>Applications</em></h1><p>Keep track of every opportunity you have applied for.</p></div><a class="btn btn-secondary" href="/student">← Explore Internships</a></section>
+  {% if applications %}
+  <div class="application-list">
+    {% for application in applications %}
+    <article class="application-card">
+      <div class="application-main"><span class="category-pill">APPLICATION #{{ application.id }}</span><h2>{{ application.title }}</h2><div class="company-line">{{ application.company_name }}</div><div class="meta-grid"><span>⌖ {{ application.location or 'Location flexible' }}</span><span>◷ {{ application.duration or 'Flexible duration' }}</span><span>₹ {{ application.stipend or 'Not specified' }}</span></div><small>Applied {{ application.applied_date }}</small></div>
+      <div class="application-status-wrap">{% if application.status == 'Selected' %}<span class="status status-large selected">✓ SELECTED</span><p>Congratulations! The company has selected you.</p>{% elif application.status == 'Rejected' %}<span class="status status-large rejected">✕ REJECTED</span><p>This application was not selected.</p>{% else %}<span class="status status-large pending">⏳ PENDING</span><p>The company has not made a final decision yet.</p>{% endif %}</div>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}<div class="empty-state"><div class="empty-symbol">✦</div><h3>No applications yet</h3><p>Browse internships and apply to opportunities that interest you.</p><a class="btn btn-primary" href="/student">Browse Internships →</a></div>{% endif %}
+</div>
+{% endblock %}

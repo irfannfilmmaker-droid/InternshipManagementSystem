@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Company Dashboard · Internship{% endblock %}
+{% block content %}
+<div class="dashboard-page">
+  <section class="dashboard-heading"><div><span class="eyebrow">COMPANY WORKSPACE</span><h1>Welcome, <em>{{ session["name"] }}</em></h1><p>Build your company presence and publish opportunities for students.</p></div>{% if profile and profile.verification_status == 'approved' %}<a class="btn btn-primary" href="#add">+ Add Internship</a>{% else %}<a class="btn btn-secondary" href="{{ url_for('company_profile') }}">Complete Profile →</a>{% endif %}</section>
+
+  <section class="verification-banner {{ profile.verification_status if profile else 'pending' }}">
+    <div><strong>Company verification: {{ (profile.verification_status if profile else 'pending')|title }}</strong>
+      {% if profile and profile.verification_status == 'approved' %}<p>Your company is verified. You can publish and manage internships.</p>
+      {% elif profile and profile.verification_status == 'rejected' %}<p>Your verification needs attention. Update your company profile to resubmit. {% if profile.verification_note %}Admin note: {{ profile.verification_note }}{% endif %}</p>
+      {% else %}<p>Your profile is waiting for administrator approval. You can edit your profile while you wait, but publishing internships is disabled.</p>{% endif %}
+    </div><span class="status {{ profile.verification_status if profile else 'pending' }}">{{ (profile.verification_status if profile else 'pending')|upper }}</span>
+  </section>
+
+  <section class="company-overview"><div class="overview-copy"><span class="eyebrow">YOUR PIPELINE</span><h2>{{ internships|length }} <span>internship{{ '' if internships|length == 1 else 's' }}</span></h2><p>Published opportunities from your company.</p></div><div class="overview-actions"><a class="btn btn-secondary" href="{{ url_for('company_profile') }}">Edit Company Profile</a><a class="btn btn-secondary" href="/applications">View Applications →</a></div></section>
+
+  <section class="dashboard-panel company-profile-summary"><div class="section-heading"><div><span class="eyebrow">COMPANY PROFILE</span><h2>{{ profile.headline if profile and profile.headline else 'Build your company presence' }}</h2><p>{{ profile.summary if profile and profile.summary else 'Add your logo, company story, contact details and professional links.' }}</p></div>{% if profile and profile.photo_filename %}<img class="profile-avatar company-avatar" src="{{ url_for('my_profile_photo') }}" alt="Company logo">{% endif %}</div><a class="btn btn-primary" href="{{ url_for('company_profile') }}">Edit Company Profile →</a></section>
+
+  {% if profile and profile.verification_status == 'approved' %}
+  <section class="dashboard-panel" id="add"><div class="section-heading"><div><span class="eyebrow">PUBLISH</span><h2>Add a new internship</h2></div><span class="panel-note">No fixed number limit</span></div>
+    <form method="POST" action="/add_internship" class="modern-form form-grid">
+      <label class="full">Internship Title<input name="title" placeholder="e.g. Front-End Developer Intern" required></label>
+      <label class="full">Description<textarea name="description" rows="6" placeholder="Describe the role, responsibilities and requirements." required></textarea></label>
+      <label>Required Skills<textarea name="skills" rows="4" placeholder="HTML, CSS, JavaScript, Figma"></textarea></label>
+      <label>Location<input name="location" placeholder="Kochi / Remote"></label>
+      <label>Duration<input name="duration" placeholder="3 Months"></label>
+      <label>Stipend / Salary<input name="stipend" placeholder="₹15,000 per month"></label>
+      <div class="full"><button class="btn btn-primary" type="submit">+ Publish Internship</button></div>
+    </form>
+  </section>
+  {% else %}<section class="dashboard-panel"><h2>Publishing is locked until verification</h2><p class="muted-line">Complete your company profile and wait for administrator approval. You can still review your existing internships and applications.</p></section>{% endif %}
+
+  <section><div class="section-bar"><div><span class="eyebrow">YOUR OPPORTUNITIES</span><h2>Published internships</h2></div><span class="result-count">{{ internships|length }} shown</span></div>
+    {% if internships %}<div class="opportunity-grid company-grid">{% for internship in internships %}<article class="opportunity-card">
+      <div class="opportunity-top"><span class="category-pill">INTERNSHIP</span><span class="applicant-count">{{ internship.applicant_count }} applicant{{ '' if internship.applicant_count == 1 else 's' }}</span></div>
+      <h3>{{ internship.title }}</h3><p class="card-description">{{ internship.description }}</p>
+      <div class="meta-grid"><span>⌖ {{ internship.location or 'Location flexible' }}</span><span>◷ {{ internship.duration or 'Flexible duration' }}</span><span>₹ {{ internship.stipend or 'Not specified' }}</span></div>
+      <div class="skills-line"><strong>Skills</strong><span>{{ internship.skills or 'Not specified' }}</span></div>
+      <form method="POST" action="/delete_internship/{{ internship.id }}" onsubmit="return confirm('Delete this internship?');"><button class="btn btn-danger btn-wide" type="submit">Delete Internship</button></form>
+    </article>{% endfor %}</div>{% else %}<div class="empty-state"><div class="empty-symbol">+</div><h3>No internships yet</h3><p>Publish your first opportunity using the form above.</p></div>{% endif %}
+  </section>
+</div>
+{% endblock %}

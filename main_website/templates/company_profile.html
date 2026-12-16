@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}Edit Company Profile · Internship{% endblock %}
+{% block content %}
+<div class="profile-editor-page">
+  <header class="profile-editor-heading">
+    <div>
+      <span class="profile-editor-kicker">COMPANY WORKSPACE</span>
+      <h1>Edit your <span>company profile</span></h1>
+      <p>Show students who you are, what your team does and why they might want to work with you.</p>
+    </div>
+    <a class="profile-back-link" href="/company">← Company dashboard</a>
+  </header>
+
+  <div class="profile-editor-layout">
+    <aside class="profile-section-nav" aria-label="Company profile sections">
+      <div class="profile-nav-heading">PROFILE SECTIONS</div>
+      <a class="is-active" href="#company-basic"><span>01</span> Basic Information</a>
+      <a href="#company-story"><span>02</span> About the Company</a>
+      <a href="#company-expertise"><span>03</span> Team & Expertise</a>
+      <a href="#company-web"><span>04</span> On The Web</a>
+      <a href="#company-contact"><span>05</span> Contact Details</a>
+      <a href="#company-links"><span>06</span> Links & Visibility</a>
+      <div class="profile-nav-tip">A complete and clear company profile helps students assess your opportunities.</div>
+    </aside>
+
+    <form method="POST" action="{{ url_for('company_profile') }}" enctype="multipart/form-data" class="profile-editor-main modern-form" id="company-profile-form">
+      <section class="profile-edit-card" id="company-basic">
+        <div class="profile-card-heading"><h2>BASIC INFORMATION</h2><p>Your company identity, logo and headline.</p></div>
+        <div class="profile-basic-layout">
+          <div class="profile-photo-column">
+            <label class="profile-photo-frame company-photo-frame" for="company-photo-input" title="Choose a company logo">
+              <img id="company-photo-preview" alt="Company logo preview" {% if profile and profile.photo_filename %}src="{{ url_for('my_profile_photo') }}?v={{ profile.updated_at.timestamp() if profile.updated_at else 1 }}"{% else %}hidden{% endif %}>
+              <span id="company-photo-placeholder" {% if profile and profile.photo_filename %}hidden{% endif %}>Company logo</span>
+            </label>
+            <label class="profile-photo-replace" for="company-photo-input">↥ Replace logo</label>
+            <input id="company-photo-input" class="profile-file-hidden" type="file" name="photo" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp">
+            <small>JPG, PNG or WEBP, max 10 MB.</small>
+          </div>
+          <div class="profile-basic-fields">
+            <div class="profile-field-grid">
+              <label class="profile-field-full">Company Name<input name="company_name" value="{{ profile.company_name if profile else session.get('name','') }}" required maxlength="500"></label>
+              <label class="profile-field-full">Account Email<input value="{{ account.email if account else '' }}" readonly><small>This is the email used to sign in.</small></label>
+              <label class="profile-field-full">Company Headline<input name="headline" value="{{ profile.headline if profile else '' }}" maxlength="300" placeholder="e.g. Building practical software for a more connected world"></label>
+              <label>Country<select name="country">
+                {% set selected_country = (profile.country if profile and profile.country else 'India') %}
+                {% for country in ['India','United States','United Kingdom','Canada','Australia','United Arab Emirates','Other'] %}<option value="{{ country }}" {% if selected_country == country %}selected{% endif %}>{{ country }}</option>{% endfor %}
+              </select></label>
+              <label>City<input name="city" value="{{ profile.city if profile and profile.city else '' }}" maxlength="150" placeholder="e.g. Kochi"></label>
+              <label class="profile-field-full">Website URL<input type="url" name="website" value="{{ profile.website if profile else '' }}" placeholder="https://yourcompany.com"></label>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="profile-edit-card" id="company-story">
+        <div class="profile-card-heading"><h2>ABOUT THE COMPANY</h2><p>Tell students about your mission, work culture and the problems you solve.</p></div>
+        <label class="profile-field-full">Short Company Summary<textarea name="summary" rows="6" maxlength="5000" placeholder="Introduce your organization, what you build or provide, and what interns can learn from your team.">{{ profile.summary if profile else '' }}</textarea></label>
+      </section>
+
+      <section class="profile-edit-card" id="company-expertise">
+        <div class="profile-card-heading"><h2>TEAM & EXPERTISE</h2><p>Describe your team's focus areas, services, tools and technologies.</p></div>
+        <label class="profile-field-full">Expertise / Services<textarea name="specialties" rows="5" placeholder="e.g. Web development, cloud systems, data analytics, UI/UX design">{{ profile.specialties if profile else '' }}</textarea></label>
+      </section>
+
+      <section class="profile-edit-card" id="company-web">
+        <div class="profile-card-heading"><h2>ON THE WEB</h2><p>Link official social and professional profiles for your organization.</p></div>
+        <div class="profile-social-list">
+          <label class="profile-social-row"><span class="profile-social-icon linkedin-icon">in</span><span class="profile-social-name">LinkedIn</span><input type="url" name="linkedin_url" value="{{ profile.linkedin_url if profile else '' }}" placeholder="https://linkedin.com/company/your-company"></label>
+          <label class="profile-social-row"><span class="profile-social-icon github-icon">⌘</span><span class="profile-social-name">GitHub</span><input type="url" name="github_url" value="{{ profile.github_url if profile else '' }}" placeholder="https://github.com/your-company"></label>
+        </div>
+      </section>
+
+      <section class="profile-edit-card" id="company-contact">
+        <div class="profile-card-heading"><h2>CONTACT DETAILS</h2><p>Provide a business contact that applicants can use when needed.</p></div>
+        <div class="profile-field-grid">
+          <label>Public Contact Email<input type="email" name="company_email" value="{{ profile.company_email if profile else '' }}" maxlength="255" placeholder="careers@yourcompany.com"></label>
+          <label>Phone / Contact Person<input name="contact_details" value="{{ profile.contact_details if profile else '' }}" maxlength="1000" placeholder="Phone number or contact person"></label>
+          <label class="profile-field-full">Office Address<textarea name="address" rows="3" placeholder="Street, area, city, state, country">{{ profile.address if profile else '' }}</textarea></label>
+        </div>
+      </section>
+
+      <section class="profile-edit-card" id="company-links">
+        <div class="profile-card-heading"><h2>LINKS & VISIBILITY</h2><p>Your public company profile is visible to students after your company is approved.</p></div>
+        <div class="profile-verification-note">
+          <span class="profile-verification-dot {{ profile.verification_status if profile else 'pending' }}"></span>
+          <div><strong>Verification status: {{ (profile.verification_status if profile else 'pending')|title }}</strong><p>{% if profile and profile.verification_status == 'approved' %}Your public company profile is visible to students.{% elif profile and profile.verification_status == 'rejected' %}Please review the admin's feedback or contact support before resubmitting.{% else %}Your company profile will become publicly visible after admin approval.{% endif %}</p></div>
+        </div>
+      </section>
+
+      <div class="profile-save-bar"><span>Your profile changes are saved to your account.</span><button class="profile-blue-button" type="submit">Save Company Profile</button></div>
+    </form>
+  </div>
+</div>
+{% endblock %}

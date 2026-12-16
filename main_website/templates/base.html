@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#2b2119">
+  <title>{% block title %}Internship{% endblock %}</title>
+  <link rel="icon" type="image/jpeg" href="{{ url_for('static', filename='internship-logo.jpg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') + '?v=emerald1' }}">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand-lockup" href="/">
+        <span class="brand-logo"><img src="{{ url_for('static', filename='internship-logo.jpg') }}" alt="Internship logo"></span>
+        <span class="brand-copy"><strong>INTERNSHIP</strong><small>OPPORTUNITY · GROWTH · FUTURE</small></span>
+      </a>
+      <button class="mobile-menu" type="button" aria-label="Toggle navigation" onclick="document.body.classList.toggle('nav-open')">☰</button>
+      <nav class="topnav">
+        {% if session.get('role') == 'student' %}
+          <a href="/student">Explore</a>
+          <a href="/profile">My Profile</a>
+          <a href="/my_applications">My Applications</a>
+          <a href="/change-password">Change Password</a>
+          <a href="/notifications">Notifications{% if unread_notifications %} <span class="nav-count">{{ unread_notifications }}</span>{% endif %}</a>
+          <a class="nav-cta" href="/logout">Logout</a>
+        {% elif session.get('role') == 'company' %}
+          <a href="/company">Dashboard</a>
+          <a href="/applications">Applications</a>
+          <a href="/company/profile">Company Profile</a>
+          <a href="/change-password">Change Password</a>
+          <a class="nav-cta" href="/logout">Logout</a>
+        {% elif session.get('role') == 'admin' %}
+          <a href="/admin">Admin</a>
+          <a class="nav-cta" href="/logout">Logout</a>
+        {% else %}
+          <a href="/login">Login</a>
+          <a class="nav-cta" href="/register">Register</a>
+        {% endif %}
+      </nav>
+    </header>
+
+    <main>
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="flash-stack">
+            {% for category, message in messages %}
+              <div class="flash {{ category }}"><span class="flash-dot"></span>{{ message }}</div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+      {% block content %}{% endblock %}
+    </main>
+
+    <footer class="site-footer">
+      <span>INTERNSHIP</span>
+      <span>Opportunity · Growth · Future</span>
+    </footer>
+  </div>
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

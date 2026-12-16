@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Applications · Company{% endblock %}
+{% block content %}
+<div class="dashboard-page">
+  <section class="dashboard-heading"><div><span class="eyebrow">COMPANY APPLICATIONS</span><h1>Review your <em>applicants.</em></h1><p>Update each application as your hiring process moves forward.</p></div><a class="btn btn-secondary" href="/company">← Dashboard</a></section>
+  {% if applications %}<div class="application-grid">{% for application in applications %}<article class="review-card">
+    <div class="review-head"><span class="category-pill">{{ application.title }}</span>{% if application.status == 'Selected' %}<span class="status selected">✓ Selected</span>{% elif application.status == 'Rejected' %}<span class="status rejected">✕ Rejected</span>{% else %}<span class="status pending">⏳ Pending</span>{% endif %}</div>
+    <h2>{{ application.student_name }}</h2><p class="candidate-email">{{ application.email }}</p><p class="muted-line">Applied {{ application.applied_date }}</p>
+    <div class="review-actions"><a class="btn btn-select" href="/update_status/{{ application.id }}/Selected">Select</a><a class="btn btn-reject" href="/update_status/{{ application.id }}/Rejected">Reject</a>{% if application.status != 'Pending' %}<a class="btn btn-secondary" href="/update_status/{{ application.id }}/Pending">Set Pending</a>{% endif %}</div>
+  </article>{% endfor %}</div>{% else %}<div class="empty-state"><div class="empty-symbol">◎</div><h3>No applications yet</h3><p>Applications from students will appear here.</p></div>{% endif %}
+</div>
+{% endblock %}

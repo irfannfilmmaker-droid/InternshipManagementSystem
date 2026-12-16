@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Login · Internship{% endblock %}
+{% block content %}
+<section class="auth-layout">
+  <div class="auth-pitch">
+    <span class="eyebrow">WELCOME BACK</span>
+    <h1>Keep your next opportunity <em>moving.</em></h1>
+    <p>Sign in to continue your internship journey.</p>
+    <div class="auth-logo"><img src="{{ url_for('static', filename='internship-logo.jpg') }}" alt="Internship logo"></div>
+  </div>
+  <div class="auth-card">
+    <div class="auth-card-head"><span class="eyebrow">ACCOUNT ACCESS</span><h2>Sign in</h2><p>Use your registered email and password.</p></div>
+    <form method="POST" class="stack-form">
+      <label>Email<input type="email" name="email" autocomplete="email" required placeholder="you@example.com"></label>
+      <label>Password<input type="password" name="password" autocomplete="current-password" required placeholder="Enter your password"></label>
+      <button class="btn btn-primary btn-wide" type="submit">Login <span>→</span></button>
+    </form>
+    <p class="auth-bottom">New here? <a href="/register">Create an account</a></p>
+  </div>
+</section>
+{% endblock %}

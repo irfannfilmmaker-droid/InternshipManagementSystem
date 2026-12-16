@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block title %}Company verification · Admin{% endblock %}
+{% block content %}
+<section class="pagehead">
+  <div><span class="eyebrow">TRUST & SAFETY</span><h1>Company verification</h1><p>Review company details before allowing them to publish internships.</p></div>
+  <form class="search" method="get"><select name="status"><option value="pending" {% if status=='pending' %}selected{% endif %}>Pending</option><option value="approved" {% if status=='approved' %}selected{% endif %}>Approved</option><option value="rejected" {% if status=='rejected' %}selected{% endif %}>Rejected</option><option value="all" {% if status=='all' %}selected{% endif %}>All companies</option></select><button>Filter</button></form>
+</section>
+<section class="panel company-review-list">
+  {% for company in companies %}
+  <article class="company-review-card">
+    <div class="company-review-top"><div><span class="eyebrow">COMPANY ACCOUNT #{{ company.user_id }}</span><h2>{{ company.company_name or company.name }}</h2><p>{{ company.company_email or company.email }}</p></div><span class="badge {{ (company.verification_status or 'pending')|lower }}">{{ (company.verification_status or 'pending')|title }}</span></div>
+    <div class="company-review-details">
+      {% if company.contact_details %}<p><b>Contact:</b> {{ company.contact_details }}</p>{% endif %}
+      {% if company.website %}<p><b>Website:</b> <a href="{{ company.website if company.website.startswith('http') else 'https://' ~ company.website }}" target="_blank" rel="noopener">{{ company.website }}</a></p>{% endif %}
+      {% if company.address %}<p><b>Address:</b> {{ company.address }}</p>{% endif %}
+      {% if company.verification_note %}<p><b>Previous note:</b> {{ company.verification_note }}</p>{% endif %}
+    </div>
+    <form method="post" class="verification-actions" action="{{ url_for('verify_company',user_id=company.user_id,decision='approved') }}">
+      <label>Admin note (optional)<input name="verification_note" maxlength="1000" placeholder="Reason / review note"></label>
+      <button class="approve" type="submit">Approve company</button>
+    </form>
+    <div class="verification-actions compact-actions">
+      <form method="post" action="{{ url_for('verify_company',user_id=company.user_id,decision='rejected') }}" onsubmit="return confirm('Reject this company verification?');"><input type="text" name="verification_note" maxlength="1000" placeholder="Reason for rejection (optional)"><button class="danger" type="submit">Reject</button></form>
+      {% if company.verification_status != 'pending' %}<form method="post" action="{{ url_for('verify_company',user_id=company.user_id,decision='pending') }}"><button class="neutral" type="submit">Set pending</button></form>{% endif %}
+    </div>
+  </article>
+  {% else %}<div class="empty-admin"><h2>No company accounts in this view</h2><p>Try selecting a different verification status.</p></div>{% endfor %}
+</section>
+{% endblock %}

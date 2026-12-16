@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block title %}Edit Student Profile · Internship{% endblock %}
+{% block content %}
+<div class="profile-editor-page">
+  <header class="profile-editor-heading">
+    <div>
+      <span class="profile-editor-kicker">STUDENT WORKSPACE</span>
+      <h1>Edit your <span>professional profile</span></h1>
+      <p>Build a profile that helps companies understand your strengths, projects and career goals.</p>
+    </div>
+    <a class="profile-back-link" href="/student">← Explore internships</a>
+  </header>
+
+  <div class="profile-editor-layout">
+    <aside class="profile-section-nav" aria-label="Profile sections">
+      <div class="profile-nav-heading">PROFILE SECTIONS</div>
+      <a class="is-active" href="#basic-information"><span>01</span> Basic Information</a>
+      <a href="#work-experience"><span>02</span> Work Experience</a>
+      <a href="#skills"><span>03</span> Skills & Expertise</a>
+      <a href="#on-the-web"><span>04</span> On The Web</a>
+      <a href="#about-me"><span>05</span> About Me</a>
+      <a href="#contact-details"><span>06</span> Contact Details</a>
+      <a href="#links-resume"><span>07</span> Links & Resume</a>
+      <div class="profile-nav-tip">Keep your profile up to date so recruiters can learn more about you.</div>
+    </aside>
+
+    <form method="POST" action="/profile" enctype="multipart/form-data" class="profile-editor-main modern-form" id="student-profile-form">
+      <input type="hidden" id="full-name-input" name="name" value="{{ account.name if account else session.get('name','') }}">
+
+      <section class="profile-edit-card" id="basic-information">
+        <div class="profile-card-heading"><h2>BASIC INFORMATION</h2><p>Your name, photo and professional headline.</p></div>
+        <div class="profile-basic-layout">
+          <div class="profile-photo-column">
+            <label class="profile-photo-frame" for="student-photo-input" title="Choose a profile photo">
+              <img id="student-photo-preview" alt="Profile photo preview" {% if profile and profile.photo_filename %}src="{{ url_for('my_profile_photo') }}?v={{ profile.updated_at.timestamp() if profile.updated_at else 1 }}"{% else %}hidden{% endif %}>
+              <span id="student-photo-placeholder" {% if profile and profile.photo_filename %}hidden{% endif %}>Your photo</span>
+            </label>
+            <label class="profile-photo-replace" for="student-photo-input">↥ Replace photo</label>
+            <input id="student-photo-input" class="profile-file-hidden" type="file" name="photo" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp">
+            <small>Use a clear headshot (JPG, PNG or WEBP, max 10 MB).</small>
+          </div>
+          <div class="profile-basic-fields">
+            <div class="profile-field-grid">
+              <label>First Name<input id="first-name-input" name="first_name" value="{{ first_name }}" maxlength="255" autocomplete="given-name" required></label>
+              <label>Last Name<input id="last-name-input" name="last_name" value="{{ last_name }}" maxlength="255" autocomplete="family-name"></label>
+              <label class="profile-field-full">Headline<input name="headline" value="{{ profile.headline if profile else '' }}" maxlength="300" placeholder="e.g. Web Designer · UI/UX Designer · Front-End Developer"></label>
+              <label>Age<input type="number" name="age" min="16" max="100" value="{{ profile.age if profile and profile.age else '' }}" placeholder="e.g. 21"></label>
+              <label class="profile-field-full">Education / Qualification<input name="education" value="{{ profile.education if profile else '' }}" maxlength="500" placeholder="e.g. Diploma in Computer Engineering · JCT Polytechnic College"></label>
+              <label>Country<select name="country">
+                {% set selected_country = (profile.country if profile and profile.country else 'India') %}
+                {% for country in ['India','United States','United Kingdom','Canada','Australia','United Arab Emirates','Other'] %}<option value="{{ country }}" {% if selected_country == country %}selected{% endif %}>{{ country }}</option>{% endfor %}
+              </select></label>
+              <label class="profile-field-full">Full Address<textarea name="address" rows="2" maxlength="1000" placeholder="House / street, area, PIN code">{{ profile.address if profile and profile.address else '' }}</textarea></label>
+              <label>City<input name="city" value="{{ profile.city if profile and profile.city else '' }}" maxlength="150" placeholder="e.g. Palakkad" autocomplete="address-level2"></label>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="profile-edit-card" id="work-experience">
+        <div class="profile-card-heading"><h2>WORK EXPERIENCE</h2><p>Include jobs, internships, freelance work, volunteering or academic projects. If you're a fresher, projects count too.</p></div>
+        <div class="experience-list" id="experience-list">
+          {% for entry in work_entries %}
+          <div class="experience-row">
+            <div class="experience-row-top"><strong>Experience or project {{ loop.index }}</strong>{% if not loop.first or work_entries|length > 1 %}<button type="button" class="profile-text-button remove-experience">Remove</button>{% endif %}</div>
+            <textarea name="work_history" rows="4" placeholder="Role or project · Organisation · Dates&#10;Describe your responsibilities, tools and results.">{{ entry }}</textarea>
+          </div>
+          {% endfor %}
+        </div>
+        <button type="button" class="profile-blue-button profile-add-button" id="add-experience">＋ Add Work Experience</button>
+        <template id="experience-template"><div class="experience-row"><div class="experience-row-top"><strong>Experience or project</strong><button type="button" class="profile-text-button remove-experience">Remove</button></div><textarea name="work_history" rows="4" placeholder="Role or project · Organisation · Dates&#10;Describe your responsibilities, tools and results."></textarea></div></template>
+      </section>
+
+      <section class="profile-edit-card" id="skills">
+        <div class="profile-card-heading"><h2>SKILLS & EXPERTISE</h2><p>Add relevant technical, creative and workplace skills so companies can quickly understand what you can do.</p></div>
+        <label class="profile-field-full">Relevant Skills<textarea name="skills" rows="4" placeholder="HTML, CSS, JavaScript, Python, Figma, UI/UX design, teamwork, problem solving">{{ profile.skills if profile else '' }}</textarea><small>Separate skills with commas or put each skill on a new line.</small></label>
+      </section>
+
+      <section class="profile-edit-card" id="on-the-web">
+        <div class="profile-card-heading"><h2>ON THE WEB</h2><p>Connect public professional profiles and show your work.</p></div>
+        <div class="profile-social-list">
+          <label class="profile-social-row"><span class="profile-social-icon linkedin-icon">in</span><span class="profile-social-name">LinkedIn</span><input type="url" name="linkedin_url" value="{{ profile.linkedin_url if profile else '' }}" placeholder="https://linkedin.com/in/your-name"></label>
+          <label class="profile-social-row"><span class="profile-social-icon github-icon">⌘</span><span class="profile-social-name">GitHub</span><input type="url" name="github_url" value="{{ profile.github_url if profile else '' }}" placeholder="https://github.com/username"></label>
+          <label class="profile-social-row"><span class="profile-social-icon web-icon">↗</span><span class="profile-social-name">Portfolio</span><input type="url" name="portfolio_url" value="{{ profile.portfolio_url if profile else '' }}" placeholder="https://yourportfolio.com"></label>
+        </div>
+      </section>
+
+      <section class="profile-edit-card" id="about-me">
+        <div class="profile-card-heading"><h2>ABOUT ME</h2><p>Write a short introduction about your background, interests, goals and the opportunities you are looking for.</p></div>
+        <label class="profile-field-full">Short Professional Summary<textarea name="summary" rows="6" maxlength="5000" placeholder="I am a Computer Engineering student interested in front-end development and UI/UX design...">{{ profile.summary if profile else '' }}</textarea><small>Keep it specific and easy to scan.</small></label>
+      </section>
+
+      <section class="profile-edit-card" id="contact-details">
+        <div class="profile-card-heading"><h2>CONTACT DETAILS</h2><p>Choose the contact details you want companies to use.</p></div>
+        <div class="profile-field-grid">
+          <label>Account Email<input value="{{ account.email if account else '' }}" readonly><small>This is your sign-in email.</small></label>
+          <label>Phone / Contact Number<input name="phone" value="{{ profile.phone if profile else '' }}" maxlength="50" placeholder="e.g. +91 98765 43210" autocomplete="tel"></label>
+        </div>
+      </section>
+
+      <section class="profile-edit-card" id="links-resume">
+        <div class="profile-card-heading"><h2>LINKS & RESUME</h2><p>Keep your CV ready for internship applications.</p></div>
+        <label class="profile-field-full">Resume / CV (PDF, DOC or DOCX)<input type="file" name="resume" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"><small>Maximum file size: 10 MB. {% if profile and profile.resume_filename %}<a href="/my-resume">Download your current resume</a>. Uploading a new file replaces it for future applications.{% else %}Your uploaded resume will be attached to new internship applications.{% endif %}</small></label>
+      </section>
+
+      <div class="profile-save-bar"><span>Your profile changes are saved to your account.</span><button class="profile-blue-button" type="submit">Save Profile</button></div>
+    </form>
+  </div>
+</div>
+{% endblock %}

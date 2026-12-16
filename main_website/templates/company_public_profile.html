@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}{{ profile.company_name }} · Company Profile{% endblock %}
+{% block content %}
+<div class="dashboard-page">
+  <section class="dashboard-panel public-company-hero">
+    <div class="public-company-identity">{% if profile.photo_filename %}<img class="profile-avatar company-avatar public-company-avatar" src="{{ url_for('company_photo', company_id=profile.id) }}" alt="{{ profile.company_name }} logo">{% else %}<div class="profile-avatar profile-avatar-placeholder company-avatar">Logo</div>{% endif %}
+      <div><span class="eyebrow">{% if profile.verification_status == 'approved' %}VERIFIED COMPANY{% else %}COMPANY PROFILE{% endif %}</span><h1>{{ profile.company_name }}</h1><p class="public-company-headline">{{ profile.headline or 'Company profile' }}</p></div></div>
+    {% if profile.summary %}<p class="public-company-summary">{{ profile.summary }}</p>{% endif %}
+    {% if profile.specialties %}<div class="skills-line public-company-specialties"><strong>Expertise & services</strong><span>{{ profile.specialties }}</span></div>{% endif %}
+    <div class="candidate-links">{% if profile.website %}<a href="{{ profile.website }}" target="_blank" rel="noopener noreferrer">Website ↗</a>{% endif %}{% if profile.linkedin_url %}<a href="{{ profile.linkedin_url }}" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>{% endif %}{% if profile.github_url %}<a href="{{ profile.github_url }}" target="_blank" rel="noopener noreferrer">GitHub ↗</a>{% endif %}</div>
+    <div class="public-company-contact">{% if profile.company_email %}<span>✉ {{ profile.company_email }}</span>{% endif %}{% if profile.contact_details %}<span>☎ {{ profile.contact_details }}</span>{% endif %}{% if profile.city or profile.country %}<span>⌖ {{ [profile.city, profile.country]|select|join(', ') }}</span>{% endif %}{% if profile.address %}<span>{{ profile.address }}</span>{% endif %}</div>
+  </section>
+  <section><div class="section-bar"><div><span class="eyebrow">OPEN OPPORTUNITIES</span><h2>Internships at {{ profile.company_name }}</h2></div><span class="result-count">{{ internships|length }} listed</span></div>
+    {% if internships %}<div class="opportunity-grid">{% for internship in internships %}<article class="opportunity-card"><span class="category-pill">INTERNSHIP</span><h3>{{ internship.title }}</h3><p class="card-description">{{ internship.description }}</p><div class="meta-grid"><span>⌖ {{ internship.location or 'Location flexible' }}</span><span>◷ {{ internship.duration or 'Flexible duration' }}</span><span>₹ {{ internship.stipend or 'Not specified' }}</span></div><div class="skills-line"><strong>Skills</strong><span>{{ internship.skills or 'Not specified' }}</span></div>{% if session.get('role') == 'student' %}<form method="POST" action="{{ url_for('apply', internship_id=internship.id) }}" onsubmit="return confirm('Apply for this internship?');"><button class="btn btn-primary btn-wide" type="submit">Apply Now →</button></form>{% elif not session.get('role') %}<a class="btn btn-primary btn-wide" href="{{ url_for('login') }}">Login to Apply →</a>{% endif %}</article>{% endfor %}</div>{% else %}<div class="empty-state"><h3>No current openings</h3><p>This company has not published any internships yet.</p></div>{% endif %}
+  </section>
+  <a class="btn btn-secondary" href="{{ url_for('student') if session.get('role') == 'student' else url_for('index') }}">← Back</a>
+</div>
+{% endblock %}

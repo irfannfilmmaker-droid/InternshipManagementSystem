@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Student Dashboard · Internship{% endblock %}
+{% block content %}
+<div class="dashboard-page">
+  <section class="dashboard-heading">
+    <div><span class="eyebrow">STUDENT WORKSPACE</span><h1>Welcome, <em>{{ session["name"] }}</em></h1><p>Find an internship that matches the direction you want to grow in.</p></div>
+    <a class="btn btn-primary" href="/my_applications">My Applications <span>→</span></a>
+  </section>
+
+  <section class="search-panel">
+    <div class="search-label"><span class="search-symbol">⌕</span><div><strong>Explore opportunities</strong><small>{{ total }} internship opportunities available</small></div></div>
+    <form method="GET" action="/student" class="search-form"><input name="search" value="{{ search }}" placeholder="Search internship, company, skill or location..."><button class="btn btn-primary" type="submit">Search</button>{% if search %}<a class="btn btn-ghost" href="/student">Clear</a>{% endif %}</form>
+  </section>
+
+  {% if internships %}
+  <div class="section-bar"><div><span class="eyebrow">LATEST OPPORTUNITIES</span><h2>Find your fit</h2></div><span class="result-count">{{ total }} results</span></div>
+  <div class="opportunity-grid">
+    {% for internship in internships %}
+    <article class="opportunity-card">
+      <div class="opportunity-top"><span class="category-pill">INTERNSHIP</span>{% if internship.application_status == 'Selected' %}<span class="status selected">✓ Selected</span>{% elif internship.application_status == 'Rejected' %}<span class="status rejected">✕ Rejected</span>{% elif internship.application_status == 'Pending' %}<span class="status pending">⏳ Pending</span>{% endif %}</div>
+      <h3>{{ internship.title }}</h3><div class="company-line">{{ internship.company_name }}</div>
+      <p class="card-description">{{ internship.description }}</p>
+      <div class="meta-grid"><span>⌖ {{ internship.location or 'Location flexible' }}</span><span>◷ {{ internship.duration or 'Flexible duration' }}</span><span>₹ {{ internship.stipend or 'Stipend not specified' }}</span></div>
+      <div class="skills-line"><strong>Skills</strong><span>{{ internship.skills or 'Not specified' }}</span></div>
+      {% if internship.application_status %}<a class="btn btn-secondary btn-wide" href="/my_applications">View Application Status</a>{% else %}<form method="POST" action="/apply/{{ internship.id }}" onsubmit="return confirm('Apply for this internship?');"><button class="btn btn-primary btn-wide" type="submit">Apply Now <span>→</span></button></form>{% endif %}
+    </article>
+    {% endfor %}
+  </div>
+  {% if pages > 1 %}<div class="pagination"><div>{% if page > 1 %}<a href="/student?page={{ page-1 }}&search={{ search }}">← Previous</a>{% endif %}</div><span>Page {{ page }} of {{ pages }}</span><div>{% if page < pages %}<a href="/student?page={{ page+1 }}&search={{ search }}">Next →</a>{% endif %}</div></div>{% endif %}
+  {% else %}<div class="empty-state"><div class="empty-symbol">⌁</div><h3>No internships found</h3><p>Try a different search or check back later for new opportunities.</p></div>{% endif %}
+</div>
+{% endblock %}

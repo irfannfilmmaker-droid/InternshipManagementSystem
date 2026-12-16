@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Register · Internship{% endblock %}
+{% block content %}
+<section class="auth-layout">
+  <div class="auth-pitch"><span class="eyebrow">START YOUR JOURNEY</span><h1>Make the first move toward your <em>future.</em></h1><p>Create a student or company account and get started.</p><div class="auth-logo"><img src="{{ url_for('static', filename='internship-logo.jpg') }}" alt="Internship logo"></div></div>
+  <div class="auth-card">
+    <div class="auth-card-head"><span class="eyebrow">CREATE ACCOUNT</span><h2>Join Internship</h2><p>Choose the account type that matches you.</p></div>
+    <form method="POST" class="stack-form">
+      <label>Full Name / Company Name<input type="text" name="name" required placeholder="Your name or company"></label>
+      <label>Email<input type="email" name="email" required placeholder="you@example.com"></label>
+      <label>Password<input type="password" name="password" minlength="8" required placeholder="Minimum 8 characters"></label>
+      <label>Account Type<select name="role" id="accountRole" required><option value="student">Student</option><option value="company">Company</option></select></label>
+      <button class="btn btn-primary btn-wide" type="submit">Create Account <span>→</span></button>
+    </form>
+    <div class="social-auth"><div class="social-divider"><span>OR SIGN UP WITH</span></div>
+      <a class="social-button google" href="/oauth/google?role=student" data-provider="google">Continue with Google</a>
+      <small>Google sign-up uses the role selected above. New company profiles need admin approval before internships can be published.</small>
+    </div>
+    <p class="auth-bottom">Already registered? <a href="/login">Login</a></p>
+  </div>
+</section>
+<script>document.querySelectorAll('[data-provider]').forEach(function(link){link.addEventListener('click',function(event){event.preventDefault();var role=document.getElementById('accountRole').value;window.location.href='/oauth/'+link.dataset.provider+'?role='+encodeURIComponent(role);});});</script>
+{% endblock %}

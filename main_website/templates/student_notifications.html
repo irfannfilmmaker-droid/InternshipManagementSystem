@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Notifications · Internship{% endblock %}
+{% block content %}
+<div class="dashboard-page">
+  <section class="dashboard-heading"><div><span class="eyebrow">STUDENT WORKSPACE</span><h1>Your <em>Notifications</em></h1><p>Updates from companies about your applications.</p></div><a class="btn btn-secondary" href="/my_applications">My Applications →</a></section>
+  {% if notifications %}
+    <div class="notification-list">
+      {% for note in notifications %}
+      <article class="notification-card {% if not note.is_read %}unread{% endif %}">
+        <span class="notification-icon">{% if 'selected' in note.message|lower %}✓{% elif 'rejected' in note.message|lower %}×{% else %}✦{% endif %}</span>
+        <div><h2>{{ note.title }}</h2><p>{{ note.message }}</p><small>{{ note.created_at }}</small></div>
+        {% if note.is_read %}<span class="status">READ</span>{% else %}<span class="status pending">NEW</span>{% endif %}
+      </article>
+      {% endfor %}
+    </div>
+  {% else %}<div class="empty-state"><div class="empty-symbol">♧</div><h3>You're all caught up</h3><p>When a company updates your application, the notification will appear here.</p><a class="btn btn-primary" href="/student">Explore Internships →</a></div>{% endif %}
+</div>
+{% endblock %}

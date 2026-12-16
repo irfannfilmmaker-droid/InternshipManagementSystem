@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Internship · Opportunity · Growth · Future{% endblock %}
+{% block content %}
+<section class="hero home-hero">
+  <div class="hero-copy">
+    <div class="eyebrow"><span class="eyebrow-dot"></span> ONLINE INTERNSHIP MANAGEMENT SYSTEM</div>
+    <h1>Find your next <em>opportunity.</em></h1>
+    <p class="hero-lead">A focused platform where students discover internships, companies publish opportunities, and every application stays organized.</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="/register">Get Started <span>→</span></a>
+      <a class="btn btn-ghost" href="/login">Sign in</a>
+    </div>
+    <div class="hero-proof">
+      <div><strong>∞</strong><span>Opportunities</span></div>
+      <div><strong>01</strong><span>Simple workflow</span></div>
+      <div><strong>24/7</strong><span>Online access</span></div>
+    </div>
+  </div>
+  <div class="hero-visual">
+    <div class="orb orb-one"></div><div class="orb orb-two"></div>
+    <div class="logo-card"><img src="{{ url_for('static', filename='internship-logo.jpg') }}" alt="Internship logo"></div>
+    <div class="floating-card card-opportunity"><span class="mini-icon">↗</span><div><b>Career growth</b><small>Turn applications into opportunities.</small></div></div>
+    <div class="floating-card card-future"><span class="mini-icon">★</span><div><b>Your future</b><small>Start with one opportunity.</small></div></div>
+  </div>
+</section>
+
+<section class="feature-strip">
+  <article><span class="feature-number">01</span><div><h3>Discover</h3><p>Search internships by company, skills and location.</p></div></article>
+  <article><span class="feature-number">02</span><div><h3>Apply</h3><p>Send applications online without unnecessary steps.</p></div></article>
+  <article><span class="feature-number">03</span><div><h3>Grow</h3><p>Track decisions and keep your career journey moving.</p></div></article>
+</section>
+
+<section class="home-panel">
+  <div><span class="eyebrow">BUILT FOR BOTH SIDES</span><h2>One workspace. Two journeys.</h2></div>
+  <div class="split-cards">
+    <a href="/register" class="split-card"><span class="split-icon">✦</span><h3>For Students</h3><p>Explore opportunities, apply and track your status from one dashboard.</p><span class="text-link">Explore internships →</span></a>
+    <a href="/register" class="split-card"><span class="split-icon">⌁</span><h3>For Companies</h3><p>Create your profile, publish internships and manage applicants.</p><span class="text-link">Create company account →</span></a>
+  </div>
+</section>
+{% endblock %}

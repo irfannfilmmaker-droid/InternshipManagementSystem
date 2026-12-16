@@ -1,0 +1,8 @@
+.env
+**/.env
+**/__pycache__/
+**/*.pyc
+**/uploads/
+.venv/
+venv/
+internship_management_backup.sql
