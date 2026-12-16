@@ -114,13 +114,7 @@ def send_password_reset_email(recipient, reset_url):
             f"Brevo email failed: {response.status_code} {response.text}"
         )
 
-    port = int(os.environ.get("SMTP_PORT", "587"))
-    with smtplib.SMTP(host, port, timeout=20) as server:
-        server.starttls()
-        server.login(user, password)
-        server.send_message(message)
-
-def close_db(db, cursor):
+  def close_db(db, cursor):
     try:
         cursor.close()
     finally:
