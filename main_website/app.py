@@ -114,12 +114,11 @@ def send_password_reset_email(recipient, reset_url):
             f"Brevo email failed: {response.status_code} {response.text}"
         )
 
-  def close_db(db, cursor):
+def close_db(db, cursor):
     try:
         cursor.close()
     finally:
         db.close()
-
 
 def allowed_resume(filename):
     return "." in filename and filename.rsplit(".", 1)[1].lower() in ALLOWED_RESUME_EXTENSIONS
