@@ -69,24 +69,48 @@ if DB_SSL_CA:
 def get_db():
     return mysql.connector.connect(**DB_CONFIG)
 
+
 def send_password_reset_email(recipient, reset_url):
-    host = os.environ.get("SMTP_HOST", "").strip()
-    user = os.environ.get("SMTP_USER", "").strip()
-    password = os.environ.get("SMTP_PASSWORD", "")
-    sender = os.environ.get("SMTP_FROM", user).strip()
+    api_key = os.environ.get("BREVO_API_KEY", "").strip()
+    sender = os.environ.get("SMTP_FROM", "").strip()
 
-    if not host or not user or not password or not sender:
-        raise RuntimeError("Email delivery is not configured. Set SMTP_HOST, SMTP_USER, SMTP_PASSWORD and SMTP_FROM in .env.")
+    if not api_key or not sender:
+        raise RuntimeError(
+            "Email delivery is not configured. Set BREVO_API_KEY and SMTP_FROM."
+        )
 
-    message = EmailMessage()
-    message["Subject"] = "Reset your Internship Management password"
-    message["From"] = sender
-    message["To"] = recipient
+    payload = {
+        "sender": {
+            "name": "Internship Management System",
+            "email": sender
+        },
+        "to": [
+            {"email": recipient}
+        ],
+        "subject": "Reset your Internship Management password",
+        "textContent": (
+            "We received a request to reset your password. "
+            "Open this link within 30 minutes:\n\n"
+            + reset_url
+            + "\n\nIf you did not request this, ignore this email."
+        )
+    }
 
-    message.set_content(
-        "We received a request to reset your password. Open this link within 30 minutes:\n\n"
-        + reset_url + "\n\nIf you did not request this, ignore this email."
+    response = requests.post(
+        "https://api.brevo.com/v3/smtp/email",
+        headers={
+            "accept": "application/json",
+            "api-key": api_key,
+            "content-type": "application/json"
+        },
+        json=payload,
+        timeout=20
     )
+
+    if response.status_code not in (200, 201, 202):
+        raise RuntimeError(
+            f"Brevo email failed: {response.status_code} {response.text}"
+        )
 
     port = int(os.environ.get("SMTP_PORT", "587"))
     with smtplib.SMTP(host, port, timeout=20) as server:
